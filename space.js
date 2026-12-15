@@ -188,6 +188,7 @@
 			rotation: Math.random() * Math.PI * 2,
 			vRot: (Math.random() < 0.5 ? 1 : -1) * (0.05 + Math.random() * 0.08),
 			color: type.base,
+			secondary: type.secondary,
 			sprite: sprite
 		});
 	}
@@ -218,6 +219,29 @@
 			particles: particles
 		});
 	}
+
+	// --- CLICK TO EXPLODE PLANET ---
+	window.addEventListener('pointerdown', (e) => {
+		// Ignore clicks on sidebar links or interactive buttons
+		if (e.target.closest('a, button, .navbar')) return;
+
+		const clickX = e.clientX;
+		const clickY = e.clientY;
+
+		// Loop backward so the topmost planet gets hit first
+		for (let i = planets.length - 1; i >= 0; i--) {
+			const p = planets[i];
+			const dx = clickX - p.x;
+			const dy = clickY - p.y;
+			const hitRadius = p.radius * 1.15; // Slightly forgiving hitbox
+
+			if (dx * dx + dy * dy <= hitRadius * hitRadius) {
+				triggerExplosion(p.x, p.y, p.radius * 1.8, p.color, p.secondary);
+				planets.splice(i, 1);
+				break; // Explode one planet per click
+			}
+		}
+	});
 
 	// --- 4. SINGLE 60FPS RENDER LOOP ---
 	let lastTime = performance.now();
