@@ -8,6 +8,22 @@ body {
 	background-color: #0b0c10;
 	color: aliceblue;
 	overflow-x: hidden;
+
+	<nav class="navbar">
+		<a href="index.html" class="logo">Home</a>
+		<ul class="nav-links">
+			<li><a href="Wordle.html">Dataset App</a></li>
+			<li><a href="#social">Social Media App<br>
+			</a></li>
+			<li><a href="#scratch">Scratch Game<br>
+			</a></li>
+			<li><a href="#conditional">Conditional App</a></li>
+			</a></li>
+			<li><a href="#multiscreen">Multiscreen App</a></li>
+			</a></li>
+			<li><a href="#sleuth">Color Sleuth</a></li>
+		</ul>
+	</nav>
 }
 
 /* Single Hardware-Accelerated Space Canvas */
