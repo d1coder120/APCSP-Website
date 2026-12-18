@@ -1,24 +1,10 @@
-* {
-	box-sizing: border-box;
-}
+@import url('https://fonts.googleapis.com/css2?family=Lora:wght@500;700&family=Space+Grotesk:wght@400;500;700&display=swap');
 
 body {
+	background-color: #28292F;
 	margin: 0;
-	font-family: 'Plus Jakarta Sans', sans-serif;
-	background-color: #0b0c10;
+	font-family: 'Space Grotesk', sans-serif;
 	color: aliceblue;
-	overflow-x: hidden;
-}
-
-/* Single Hardware-Accelerated Space Canvas */
-#space-canvas {
-	position: fixed;
-	inset: 0;
-	width: 100vw;
-	height: 100vh;
-	z-index: 0;
-	pointer-events: none;
-	display: block;
 }
 
 /* Left Sidebar Navbar Styles */
@@ -34,20 +20,21 @@ body {
 	flex-direction: column;
 	align-items: stretch;
 	padding: 35px 20px;
+	box-sizing: border-box;
 	box-shadow: 4px 0 15px rgba(0, 0, 0, 0.6);
-	z-index: 10;
 }
 
 .navbar .logo {
+	font-family: 'Space Grotesk', sans-serif;
 	color: aliceblue;
 	font-size: 1.7rem;
-	font-weight: bold;
+	font-weight: 700;
 	text-decoration: none;
 	padding-bottom: 20px;
 	margin-bottom: 25px;
 	border-bottom: 2px solid #353844;
 	text-align: center;
-	letter-spacing: 1px;
+	letter-spacing: 1.5px;
 	transition: color 0.3s ease, border-color 0.3s ease;
 }
 
@@ -65,6 +52,11 @@ body {
 	padding: 0;
 }
 
+.nav-links li {
+	width: 100%;
+}
+
+/* Outlined & Separated Button Cards */
 .nav-links a {
 	display: block;
 	color: aliceblue;
@@ -73,11 +65,14 @@ body {
 	border-left: 3px solid transparent;
 	border-radius: 6px;
 	text-decoration: none;
-	font-size: 1.1rem;
+	font-size: 1.05rem;
+	font-weight: 500;
+	letter-spacing: 0.5px;
 	padding: 12px 16px;
 	transition: all 0.25s ease;
 }
 
+/* Hover state: bright outline, left accent bar, and subtle glow */
 .nav-links a:hover {
 	color: #ffffff;
 	background-color: #292d3a;
@@ -87,15 +82,33 @@ body {
 	box-shadow: 0 4px 12px rgba(125, 162, 255, 0.2);
 }
 
+/* Active state for the current page */
+.nav-links a.active {
+	color: #ffffff;
+	background-color: #292d3a;
+	border-color: #7da2ff;
+	border-left: 4px solid #7da2ff;
+}
+
 /* Main Content Container */
 .content {
-	position: relative;
-	z-index: 5;
 	margin-left: 230px;
 	padding: 35px 45px;
 }
 
+/* Helper class to center content (like your Wordle App) */
+.center-content {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	text-align: center;
+}
+
 h1 {
+	font-family: 'Lora', serif;
+	font-size: 2.4rem;
+	font-weight: 700;
+	letter-spacing: 0.5px;
 	text-decoration: overline;
 	color: aliceblue;
 	text-shadow: -2px 2px 4px #000000;
