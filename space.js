@@ -34,8 +34,8 @@
 				x: Math.random() * width,
 				y: Math.random() * height,
 				r: layer === 0 ? 1.8 : (layer === 1 ? 1.3 : 0.9),
-				vx: layer === 0 ? 12 : (layer === 1 ? 7 : 4),
-				vy: layer === 0 ? -24 : (layer === 1 ? -14 : -8),
+				vx: layer === 0 ? 10 : (layer === 1 ? 6 : 3),
+				vy: layer === 0 ? -18 : (layer === 1 ? -11 : -6),
 				color: starColors[i % starColors.length],
 				twinkle: i % 3 === 0,
 				phase: Math.random() * Math.PI * 2,
@@ -63,6 +63,7 @@
 			const cx = size / 2;
 			const cy = size / 2;
 
+			// Atmospheric outer glow
 			const glowGrad = octx.createRadialGradient(cx, cy, radius * 0.85, cx, cy, radius * 1.35);
 			glowGrad.addColorStop(0, type.glow + '44');
 			glowGrad.addColorStop(1, 'rgba(0,0,0,0)');
@@ -135,16 +136,19 @@
 			return { canvas: offscreen, half: size / 2 };
 		}
 
-		// --- 3. PLANETS & EXPLOSIONS ---
+		// --- 3. PLANETS, GRAVITY & EXPLOSIONS ---
 		const planets = [];
 		const explosions = [];
-		const MAX_PLANETS = 24;
+		const MAX_PLANETS = 18;
+		const G = 420; // Gravitational strength — higher = stronger pull between planets
 
 		function spawnPlanet() {
 			if (planets.length >= MAX_PLANETS) return;
 
 			const type = planetTypes[Math.floor(Math.random() * planetTypes.length)];
-			const radius = Math.floor(Math.random() * 30) + 22;
+			// Wider size range so big planets clearly dominate small ones
+			const radius = Math.floor(Math.random() * 34) + 12; // 12px to 46px
+			const mass = radius * radius; // Bigger planets have MUCH more mass & gravity
 			const hasRing = Math.random() < 0.4;
 			const ringTilt = (Math.random() * 140 - 70) * (Math.PI / 180);
 			const lightAngle = Math.random() * Math.PI * 2;
@@ -168,7 +172,7 @@
 				endX = Math.random() * width; endY = -buffer;
 			}
 
-			const duration = Math.random() * 12 + 15;
+			const duration = Math.random() * 12 + 16;
 			const dx = endX - startX;
 			const dy = endY - startY;
 
@@ -178,10 +182,12 @@
 				vx: dx / duration,
 				vy: dy / duration,
 				radius: radius,
+				mass: mass,
 				rotation: Math.random() * Math.PI * 2,
 				vRot: (Math.random() < 0.5 ? 1 : -1) * (0.05 + Math.random() * 0.08),
 				color: type.base,
 				secondary: type.secondary,
+				glow: type.glow,
 				sprite: sprite
 			});
 		}
@@ -243,7 +249,7 @@
 				const p = planets[i];
 				const dx = pos.x - p.x;
 				const dy = pos.y - p.y;
-				const hitRadius = p.radius * 1.3;
+				const hitRadius = p.radius * 1.35;
 
 				if (dx * dx + dy * dy <= hitRadius * hitRadius) {
 					draggedPlanet = p;
@@ -257,11 +263,9 @@
 					throwVX = 0;
 					throwVY = 0;
 
-					// Move grabbed planet to the top so it renders above others
 					planets.splice(i, 1);
 					planets.push(p);
 
-					// Stop accidental text/image selection while dragging
 					prevUserSelect = document.body.style.userSelect;
 					document.body.style.userSelect = 'none';
 					document.body.style.cursor = 'grabbing';
@@ -278,7 +282,6 @@
 				const now = performance.now();
 				const dt = Math.max((now - lastPointerTime) / 1000, 0.008);
 
-				// Smoothly track throw velocity from mouse/finger speed
 				const instVX = (pos.x - lastPointerX) / dt;
 				const instVY = (pos.y - lastPointerY) / dt;
 				throwVX = throwVX * 0.4 + instVX * 0.6;
@@ -293,7 +296,6 @@
 				return;
 			}
 
-			// Hover cursor feedback
 			if (e.target && e.target.closest('a, button, .navbar')) {
 				document.body.style.cursor = '';
 				return;
@@ -319,7 +321,6 @@
 			const moveDist = Math.hypot(pos.x - startPointerX, pos.y - startPointerY);
 			const idx = planets.indexOf(draggedPlanet);
 
-			// If it wasn't dragged far, treat it as a quick click and explode it
 			if (moveDist < 6 && idx !== -1) {
 				triggerExplosion(
 					draggedPlanet.x,
@@ -330,7 +331,6 @@
 				);
 				planets.splice(idx, 1);
 			} else if (idx !== -1) {
-				// Cap throw speed so planets don't skip past each other
 				const MAX_SPEED = 900;
 				const speed = Math.hypot(throwVX, throwVY);
 				if (speed > MAX_SPEED) {
@@ -354,15 +354,16 @@
 		let lastTime = performance.now();
 		let spawnTimer = 0;
 
-		spawnPlanet();
-		spawnPlanet();
+		for (let i = 0; i < 6; i++) {
+			spawnPlanet();
+		}
 
 		function loop(now) {
 			const dt = Math.min((now - lastTime) / 1000, 0.05);
 			lastTime = now;
 
 			spawnTimer += dt;
-			if (spawnTimer >= 2) {
+			if (spawnTimer >= 2.5) {
 				spawnTimer = 0;
 				spawnPlanet();
 			}
@@ -395,11 +396,39 @@
 			}
 			ctx.globalAlpha = 1;
 
-			// Update Planets & Remove Offscreen Ones
-			const margin = 180;
+			// N-Body Mutual Gravity (larger planets pull harder)
+			for (let i = 0; i < planets.length; i++) {
+				const p1 = planets[i];
+				for (let j = i + 1; j < planets.length; j++) {
+					const p2 = planets[j];
+					const dx = p2.x - p1.x;
+					const dy = p2.y - p1.y;
+					const distSq = dx * dx + dy * dy + 1600; // Softening prevents violent slingshots
+					const dist = Math.sqrt(distSq);
+					const nx = dx / dist;
+					const ny = dy / dist;
+
+					// Pull p1 toward p2 based on p2's mass
+					if (p1 !== draggedPlanet) {
+						const a1 = (G * p2.mass) / distSq;
+						p1.vx += nx * a1 * dt;
+						p1.vy += ny * a1 * dt;
+					}
+
+					// Pull p2 toward p1 based on p1's mass
+					if (p2 !== draggedPlanet) {
+						const a2 = (G * p1.mass) / distSq;
+						p2.vx -= nx * a2 * dt;
+						p2.vy -= ny * a2 * dt;
+					}
+				}
+			}
+
+			// Update Planet Positions & Remove Offscreen Ones
+			const margin = 250;
 			for (let i = planets.length - 1; i >= 0; i--) {
 				const p = planets[i];
-				if (p === draggedPlanet) continue; // Keep held planet under cursor
+				if (p === draggedPlanet) continue;
 
 				p.x += p.vx * dt;
 				p.y += p.vy * dt;
@@ -410,7 +439,7 @@
 				}
 			}
 
-			// Collision Detection (works while dragging AND after throwing)
+			// Planet-to-Planet Collisions
 			for (let i = planets.length - 1; i >= 0; i--) {
 				const p1 = planets[i];
 				if (!p1) continue;
@@ -445,9 +474,17 @@
 				}
 			}
 
-			// Draw Planets
+			// Draw Subtle Gravity Field Rings & Planets
 			for (let i = 0; i < planets.length; i++) {
 				const p = planets[i];
+
+				// Faint gravity well ring proportional to planet size
+				ctx.strokeStyle = p.glow + '18';
+				ctx.lineWidth = 1;
+				ctx.beginPath();
+				ctx.arc(p.x, p.y, p.radius * 2.4, 0, Math.PI * 2);
+				ctx.stroke();
+
 				ctx.save();
 				ctx.translate(p.x, p.y);
 				ctx.rotate(p.rotation);
