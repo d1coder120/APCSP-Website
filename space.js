@@ -138,7 +138,7 @@
 		// --- 3. PLANETS & EXPLOSIONS ---
 		const planets = [];
 		const explosions = [];
-		const MAX_PLANETS = 12;
+		const MAX_PLANETS = 24;
 
 		function spawnPlanet() {
 			if (planets.length >= MAX_PLANETS) return;
@@ -362,7 +362,7 @@
 			lastTime = now;
 
 			spawnTimer += dt;
-			if (spawnTimer >= 3.5) {
+			if (spawnTimer >= 2) {
 				spawnTimer = 0;
 				spawnPlanet();
 			}
